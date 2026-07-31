@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7c5cff">
+<meta name="description" content="MonJour — planifie ta journée heure par heure.">
+<title>MonJour — Agenda du jour</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="bg-orbs" aria-hidden="true">
+  <span class="orb orb-1"></span>
+  <span class="orb orb-2"></span>
+  <span class="orb orb-3"></span>
+</div>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">MonJour</span>
+    </div>
+    <button id="themeToggle" class="icon-btn" title="Changer de thème" aria-label="Changer de thème">
+      <svg class="i-sun" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="1.8"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></g></svg>
+      <svg class="i-moon" viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5Z" fill="currentColor"/></svg>
+    </button>
+  </header>
+
+  <section class="daynav">
+    <button id="prevDay" class="nav-arrow" aria-label="Jour précédent">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button id="dayLabel" class="day-label">
+      <span class="day-name">Aujourd'hui</span>
+      <span class="day-date">1 janvier</span>
+    </button>
+    <button id="nextDay" class="nav-arrow" aria-label="Jour suivant">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </section>
+
+  <input type="date" id="datePicker" class="sr-date">
+
+  <main class="timeline-wrap" id="timelineWrap">
+    <div class="timeline" id="timeline">
+      <!-- hour rows + events injected by JS -->
+    </div>
+    <div class="empty-state" id="emptyState">
+      <div class="empty-illustration">🌤️</div>
+      <p>Aucun événement pour ce jour.</p>
+      <p class="empty-sub">Touche <strong>+</strong> pour planifier ta journée.</p>
+    </div>
+  </main>
+
+  <button id="fab" class="fab" aria-label="Ajouter un événement">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+  </button>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <form class="modal" id="eventForm">
+    <div class="modal-header">
+      <h2 id="modalTitle">Nouvel événement</h2>
+      <button type="button" class="icon-btn" id="closeModal" aria-label="Fermer">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <div class="preset-row" id="presetRow">
+      <!-- presets injected -->
+    </div>
+
+    <label class="field">
+      <span>Titre</span>
+      <input type="text" id="eventTitle" placeholder="Ex. Cinéma avec Léa" required maxlength="60">
+    </label>
+
+    <div class="field-row">
+      <label class="field">
+        <span>Début</span>
+        <input type="time" id="eventStart" required>
+      </label>
+      <label class="field">
+        <span>Fin (optionnel)</span>
+        <input type="time" id="eventEnd">
+      </label>
+    </div>
+
+    <label class="field">
+      <span>Lieu / note (optionnel)</span>
+      <input type="text" id="eventNote" placeholder="Ex. Gare de Lyon, quai 12" maxlength="80">
+    </label>
+
+    <div class="field">
+      <span>Couleur</span>
+      <div class="color-row" id="colorRow"></div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" id="deleteBtn" class="btn btn-danger hidden">Supprimer</button>
+      <div class="spacer"></div>
+      <button type="button" id="cancelBtn" class="btn btn-ghost">Annuler</button>
+      <button type="submit" class="btn btn-primary">Enregistrer</button>
+    </div>
+  </form>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
