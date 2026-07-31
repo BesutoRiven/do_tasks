@@ -343,6 +343,161 @@
     showToast(editingId ? "Événement modifié" : "Événement ajouté ✓");
   });
 
+  // ---------- Quick import ----------
+  const EMOJI_RULES = [
+    { re: /reveil|lever/, emoji: "⏰", color: "#ffb15e" },
+    { re: /petit.?dej/, emoji: "🥐", color: "#ff9a5a" },
+    { re: /dejeun|repas du midi/, emoji: "🍽️", color: "#ff6b6b" },
+    { re: /d[iî]ner|diner|repas du soir/, emoji: "🍝", color: "#ff6b9d" },
+    { re: /film|cin[ée]/, emoji: "🎬", color: "#845ef7" },
+    { re: /train|gare|sncf|avion|bus/, emoji: "🚆", color: "#22b8cf" },
+    { re: /rentr/, emoji: "🏠", color: "#51cf66" },
+    { re: /sorti/, emoji: "🚶", color: "#20c997" },
+    { re: /travail|boulot|bureau|reunion/, emoji: "💼", color: "#4c6ef5" },
+    { re: /sport|muscu|footing|course a pied/, emoji: "🏋️", color: "#f76707" },
+    { re: /course|magasin|shopping/, emoji: "🛒", color: "#94d82d" },
+    { re: /dormir|coucher|sommeil/, emoji: "🛌", color: "#7048e8" },
+    { re: /pause|grignot|toilette|snack/, emoji: "☕", color: "#adb5bd" },
+  ];
+
+  function stripAccents(s) {
+    return s.normalize("NFD").replace(/\p{Diacritic}/gu, "");
+  }
+
+  function guessStyle(label) {
+    const norm = stripAccents(label.toLowerCase());
+    const hit = EMOJI_RULES.find((r) => r.re.test(norm));
+    return hit ? { emoji: hit.emoji, color: hit.color } : { emoji: "✨", color: "#adb5bd" };
+  }
+
+  function isFinLine(label) {
+    return /^fin\b/i.test(stripAccents(label.trim()));
+  }
+
+  function parseQuickText(text) {
+    const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    const events = [];
+    const unresolved = [];
+
+    lines.forEach((raw) => {
+      const line = raw.replace(/^[-*•]\s*/, "");
+      const sep = line.match(/^(.*?)\s*:\s*(.+)$/);
+      if (!sep) return;
+
+      let label = sep[1].replace(/(\*\*|__|\*|_)/g, "").trim();
+      const rest = sep[2].trim();
+      if (!label) return;
+
+      const approx = /~/.test(rest) || /~/.test(label);
+      const timeMatch = rest.match(/(\d{1,2})\s*[:h]\s*(\d{2})/);
+      const time = timeMatch ? `${pad2(timeMatch[1])}:${timeMatch[2]}` : null;
+
+      if (isFinLine(label) && time) {
+        const open = [...events].reverse().find((e) => !e.end);
+        if (open) {
+          open.end = time;
+          return;
+        }
+      }
+
+      if (!time) {
+        unresolved.push({ title: label });
+        return;
+      }
+
+      const style = guessStyle(label);
+      events.push({
+        title: label,
+        start: time,
+        end: null,
+        approx,
+        emoji: style.emoji,
+        color: style.color,
+      });
+    });
+
+    return { events, unresolved };
+  }
+
+  const quickOverlay = $("#quickOverlay");
+  const quickText = $("#quickText");
+  const quickPreview = $("#quickPreview");
+  const quickConfirm = $("#quickConfirm");
+  let lastParsed = { events: [], unresolved: [] };
+
+  function openQuick() {
+    quickText.value = "";
+    renderQuickPreview();
+    quickOverlay.classList.add("open");
+    setTimeout(() => quickText.focus({ preventScroll: true }), 200);
+  }
+  function closeQuick() {
+    quickOverlay.classList.remove("open");
+  }
+
+  function renderQuickPreview() {
+    lastParsed = parseQuickText(quickText.value);
+    const { events, unresolved } = lastParsed;
+    quickPreview.innerHTML = "";
+
+    events.forEach((ev) => {
+      const row = document.createElement("div");
+      row.className = "quick-row";
+      const timeStr = (ev.approx ? "~" : "") + ev.start + (ev.end ? " – " + ev.end : "");
+      row.innerHTML = `<span class="qr-emoji">${ev.emoji}</span><span class="qr-title">${escapeHtml(ev.title)}</span><span class="qr-time">${timeStr}</span>`;
+      quickPreview.appendChild(row);
+    });
+
+    unresolved.forEach((u) => {
+      const row = document.createElement("div");
+      row.className = "quick-row qr-warn";
+      row.innerHTML = `<span class="qr-emoji">⚠️</span><span class="qr-title">${escapeHtml(u.title)}</span><span class="qr-time">pas d'heure</span>`;
+      quickPreview.appendChild(row);
+    });
+
+    if (events.length || unresolved.length) {
+      const summary = document.createElement("div");
+      summary.className = "quick-summary";
+      summary.textContent = unresolved.length
+        ? `${events.length} événement(s) seront ajoutés, ${unresolved.length} ignoré(s) (pas d'heure)`
+        : `${events.length} événement(s) seront ajoutés`;
+      quickPreview.appendChild(summary);
+    }
+
+    quickConfirm.disabled = events.length === 0;
+  }
+
+  quickText.addEventListener("input", renderQuickPreview);
+  $("#quickAddBtn").addEventListener("click", openQuick);
+  $("#closeQuick").addEventListener("click", closeQuick);
+  $("#quickCancel").addEventListener("click", closeQuick);
+  quickOverlay.addEventListener("click", (e) => {
+    if (e.target === quickOverlay) closeQuick();
+  });
+
+  quickConfirm.addEventListener("click", () => {
+    const { events } = lastParsed;
+    if (!events.length) return;
+    const key = dateKey(currentDate);
+    if (!store[key]) store[key] = [];
+    events.forEach((ev) => {
+      store[key].push({
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+        title: ev.title,
+        start: ev.start,
+        end: ev.end,
+        note: ev.approx ? "heure approximative" : "",
+        color: ev.color,
+        emoji: ev.emoji,
+        done: false,
+      });
+    });
+    saveStore();
+    closeQuick();
+    renderTimeline();
+    showToast(`${events.length} événement(s) ajoutés ⚡`);
+  });
+
   // ---------- Toast ----------
   let toastTimer = null;
   function showToast(msg) {

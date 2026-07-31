@@ -24,10 +24,15 @@
       <span class="brand-dot"></span>
       <span class="brand-name">MonJour</span>
     </div>
-    <button id="themeToggle" class="icon-btn" title="Changer de thème" aria-label="Changer de thème">
-      <svg class="i-sun" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="1.8"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></g></svg>
-      <svg class="i-moon" viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5Z" fill="currentColor"/></svg>
-    </button>
+    <div class="topbar-actions">
+      <button id="quickAddBtn" class="icon-btn" title="Import rapide" aria-label="Import rapide">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" fill="currentColor"/></svg>
+      </button>
+      <button id="themeToggle" class="icon-btn" title="Changer de thème" aria-label="Changer de thème">
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="1.8"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></g></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5Z" fill="currentColor"/></svg>
+      </button>
+    </div>
   </header>
 
   <section class="daynav">
@@ -108,6 +113,34 @@
       <button type="submit" class="btn btn-primary">Enregistrer</button>
     </div>
   </form>
+</div>
+
+<!-- Quick import modal -->
+<div class="modal-overlay" id="quickOverlay">
+  <div class="modal" id="quickModal">
+    <div class="modal-header">
+      <h2>Import rapide</h2>
+      <button type="button" class="icon-btn" id="closeQuick" aria-label="Fermer">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <p class="quick-hint">Une ligne = un événement, au format <strong>Titre : heure</strong>. Une ligne <strong>Fin ... : heure</strong> referme l'événement juste avant. <code>~</code> pour une heure approximative.</p>
+
+    <textarea id="quickText" class="quick-textarea" rows="9" placeholder="Réveil : ~9:30
+Déjeuner : 11:30
+Film De Gaulle : 13:40
+Fin du film : 16:40
+Dîner : 20:30"></textarea>
+
+    <div class="quick-preview" id="quickPreview"></div>
+
+    <div class="modal-actions">
+      <div class="spacer"></div>
+      <button type="button" id="quickCancel" class="btn btn-ghost">Annuler</button>
+      <button type="button" id="quickConfirm" class="btn btn-primary" disabled>Ajouter</button>
+    </div>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
